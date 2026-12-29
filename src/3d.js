@@ -245,26 +245,20 @@ function swing() {
   if (calm) return;
   const over = (el, from, trigger = el) => gsap.fromTo(el, { transformPerspective: 1000, ...from },
     { rotationX: 0, rotationY: 0, scale: 1, y: 0, ease: 'none', scrollTrigger: { trigger, start: 'top 98%', end: 'top 45%', scrub: .5 } });
-  const stripAll = one('.all');
-  if (stripAll) over(stripAll, { rotationX: 20, scale: .93, y: 24, transformOrigin: '50% 100%' }, stripAll);
-  for (const j of all('.job')) {
-    over(one('.strip', j), { rotationX: 32, scale: .86, y: 40, transformOrigin: '50% 100%' }, j);
-    const say = one('.say', j);
-    if (say) over(say, { rotationY: -14, y: 22, transformOrigin: '0 50%' }, j);
-  }
+  for (const j of all('.job')) over(one('.strip', j), { rotationX: 32, scale: .86, y: 40, transformOrigin: '50% 100%' }, j);
   all('.few article').forEach((a, i) => {
     const pic = a.firstElementChild;
     if (pic) over(pic, { rotationY: i % 2 ? 28 : -28, scale: .9 }, a);
   });
-  all('.cert-list li').forEach((li, i) => {
-    over(li, { rotationX: -26, rotationY: i % 2 ? 12 : -12, scale: .92, y: 32, transformOrigin: '50% 100%' }, li);
+  all('.cert-list li').forEach(li => {
+    over(li, { rotationX: -20, scale: .94, y: 24, transformOrigin: '50% 100%' }, li);
     if (matchMedia('(pointer: fine)').matches) {
       const rx = gsap.quickTo(li, 'rotationX', { duration: .35, ease: 'power2.out' });
       const ry = gsap.quickTo(li, 'rotationY', { duration: .35, ease: 'power2.out' });
       li.addEventListener('pointermove', e => {
         const r = li.getBoundingClientRect();
-        ry(((e.clientX - r.left) / r.width - .5) * 10);
-        rx((.5 - (e.clientY - r.top) / r.height) * 10);
+        ry(((e.clientX - r.left) / r.width - .5) * 8);
+        rx((.5 - (e.clientY - r.top) / r.height) * 8);
       });
       li.addEventListener('pointerleave', () => { rx(0); ry(0); });
     }
