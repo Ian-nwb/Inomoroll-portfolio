@@ -449,6 +449,15 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
   .cert-list li { padding: 18px 20px; }
 }
 
+/* 3D tech stack globe & certification emblem */
+.globe { display: grid; justify-items: center; gap: 8px; margin: 44px 0 12px; }
+.globe canvas { width: min(460px, 100%); aspect-ratio: 1; touch-action: pan-y; cursor: grab; }
+.globe canvas:active { cursor: grabbing; }
+.globe p { color: var(--mute); font-size: .9375rem; }
+.cert-stage { display: grid; justify-items: center; margin-top: 24px; }
+.cert-stage canvas { width: min(320px, 100%); height: 220px; touch-action: pan-y; }
+.cert-list li { will-change: transform; }
+
 /* Page loading screen */
 .loader { position: fixed; inset: 0; z-index: 9999; display: grid; grid-template-rows: auto 1fr auto; padding: clamp(20px, 4vw, 44px) var(--m); background: var(--bg); color: var(--head); overflow: hidden; transition: transform .78s cubic-bezier(.76, 0, .24, 1), opacity .55s .22s ease, visibility .78s; }
 .loader::before { content: ""; position: absolute; inset: -15%; pointer-events: none; background: radial-gradient(50% 44% at 50% 48%, color-mix(in srgb, var(--head) 10%, transparent), transparent 60%); animation: loaderGlow 3.2s ease-in-out infinite alternate; }
@@ -1417,6 +1426,6 @@ document.addEventListener('pointerdown', e => {
   requestAnimationFrame(tick);
 })();
 </script>
-<script src="assets/3d-c273a66b.js" defer></script>
+<script src="assets/3d-4f4aa641.js" defer></script>
 </body>
 </html>

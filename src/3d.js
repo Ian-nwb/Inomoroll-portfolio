@@ -1,6 +1,6 @@
 // The 3D layer: a ring of projects, depth behind the top, screenshots that swing in.
 // Everything here is extra. Without it the page reads the same.
-import { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, PlaneGeometry, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, Raycaster, Vector2, DoubleSide, BufferGeometry, Float32BufferAttribute, Color, BoxGeometry, Vector3, Quaternion } from 'three';
+import { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, PlaneGeometry, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, Raycaster, Vector2, DoubleSide, BufferGeometry, Float32BufferAttribute, Color, BoxGeometry, Vector3, Quaternion, Sprite, SpriteMaterial, EdgesGeometry, IcosahedronGeometry, LineSegments, LineBasicMaterial, TorusGeometry, OctahedronGeometry } from 'three';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -245,10 +245,29 @@ function swing() {
   if (calm) return;
   const over = (el, from, trigger = el) => gsap.fromTo(el, { transformPerspective: 1000, ...from },
     { rotationX: 0, rotationY: 0, scale: 1, y: 0, ease: 'none', scrollTrigger: { trigger, start: 'top 98%', end: 'top 45%', scrub: .5 } });
-  for (const j of all('.job')) over(one('.strip', j), { rotationX: 32, scale: .86, y: 40, transformOrigin: '50% 100%' }, j);
+  const stripAll = one('.all');
+  if (stripAll) over(stripAll, { rotationX: 20, scale: .93, y: 24, transformOrigin: '50% 100%' }, stripAll);
+  for (const j of all('.job')) {
+    over(one('.strip', j), { rotationX: 32, scale: .86, y: 40, transformOrigin: '50% 100%' }, j);
+    const say = one('.say', j);
+    if (say) over(say, { rotationY: -14, y: 22, transformOrigin: '0 50%' }, j);
+  }
   all('.few article').forEach((a, i) => {
     const pic = a.firstElementChild;
     if (pic) over(pic, { rotationY: i % 2 ? 28 : -28, scale: .9 }, a);
+  });
+  all('.cert-list li').forEach((li, i) => {
+    over(li, { rotationX: -26, rotationY: i % 2 ? 12 : -12, scale: .92, y: 32, transformOrigin: '50% 100%' }, li);
+    if (matchMedia('(pointer: fine)').matches) {
+      const rx = gsap.quickTo(li, 'rotationX', { duration: .35, ease: 'power2.out' });
+      const ry = gsap.quickTo(li, 'rotationY', { duration: .35, ease: 'power2.out' });
+      li.addEventListener('pointermove', e => {
+        const r = li.getBoundingClientRect();
+        ry(((e.clientX - r.left) / r.width - .5) * 10);
+        rx((.5 - (e.clientY - r.top) / r.height) * 10);
+      });
+      li.addEventListener('pointerleave', () => { rx(0); ry(0); });
+    }
   });
   // Pictures that load later move everything down, so measure again.
   let again = 0;
@@ -403,9 +422,181 @@ function cube() {
   say();
 }
 
+// ---------- A draggable 3D sphere of the tech stack in About ----------
+function stackSphere() {
+  const lines = one('.about .lines');
+  if (!lines) return;
+  const box = document.createElement('div');
+  box.className = 'globe';
+  box.innerHTML = '<canvas aria-hidden="true"></canvas><p>Drag the stack.</p>';
+  lines.before(box);
+  const canvas = one('canvas', box), s = stage(canvas, 36);
+  if (!s) return box.remove();
+  s.camera.position.set(0, 0, 7.6);
+
+  const group = new Group();
+  s.scene.add(group);
+
+  const wireMat = new LineBasicMaterial({ color: 0x888888, transparent: true, opacity: .18 });
+  const wire = new LineSegments(new EdgesGeometry(new IcosahedronGeometry(1.85, 1)), wireMat);
+  group.add(wire);
+
+  const tags = ['Go', 'Rust', 'TypeScript', 'Python', 'C#', 'Java', 'PHP', 'C++', 'PostgreSQL', 'MongoDB', 'Redis', 'Docker', 'Linux', 'Nginx', 'Fiber', 'Actix Web', 'ASP.NET', 'React', 'Next.js', 'Flutter'];
+  const sprites = [];
+
+  const makeTag = (text, ink, bg) => {
+    const c = document.createElement('canvas');
+    c.width = 320;
+    c.height = 96;
+    const g = c.getContext('2d');
+    g.font = '700 42px "Archivo", "Helvetica Neue", Arial, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const w = Math.min(296, g.measureText(text).width + 44);
+    g.fillStyle = bg;
+    g.strokeStyle = ink;
+    g.lineWidth = 2.5;
+    g.beginPath();
+    g.roundRect ? g.roundRect((320 - w) / 2, 16, w, 64, 32) : g.rect((320 - w) / 2, 16, w, 64);
+    g.fill();
+    g.globalAlpha = .28;
+    g.stroke();
+    g.globalAlpha = 1;
+    g.fillStyle = ink;
+    g.fillText(text, 160, 50);
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    return t;
+  };
+
+  const paint = () => {
+    const cs = getComputedStyle(document.documentElement);
+    const ink = cs.getPropertyValue('--head').trim() || '#f4f4f0';
+    const cardBg = cs.getPropertyValue('--card').trim() || '#1f1f22';
+    wireMat.color.set(ink);
+    sprites.forEach((sp, i) => {
+      sp.material.map?.dispose();
+      sp.material.map = makeTag(tags[i], ink, cardBg);
+      sp.material.needsUpdate = true;
+    });
+    s.draw();
+  };
+
+  const R = 2.35;
+  tags.forEach((text, i) => {
+    const phi = Math.acos(1 - (2 * (i + .5)) / tags.length);
+    const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+    const sp = new Sprite(new SpriteMaterial({ transparent: true, depthWrite: false }));
+    sp.position.set(R * Math.sin(phi) * Math.cos(theta), R * Math.cos(phi), R * Math.sin(phi) * Math.sin(theta));
+    sp.scale.set(1.5, .45, 1);
+    group.add(sp);
+    sprites.push(sp);
+  });
+  paint();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint);
+
+  const up = new Vector3(0, 1, 0), side = new Vector3(1, 0, 0), q = new Quaternion(), tmp = new Vector3();
+  const roll = (axis, angle) => group.quaternion.premultiply(q.setFromAxisAngle(axis, angle));
+  let held = null, speed = { x: 0, y: 0 };
+
+  canvas.addEventListener('pointerdown', e => {
+    held = { x: e.clientX, y: e.clientY };
+    speed = { x: 0, y: 0 };
+    canvas.setPointerCapture?.(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!held) return;
+    speed = { x: (e.clientX - held.x) * .009, y: (e.clientY - held.y) * .009 };
+    roll(up, speed.x);
+    roll(side, speed.y);
+    held.x = e.clientX;
+    held.y = e.clientY;
+    s.draw();
+  });
+  const release = () => { held = null; };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+
+  s.onframe(() => {
+    if (!held) {
+      roll(up, speed.x + (calm ? 0 : .0038));
+      roll(side, speed.y + (calm ? 0 : .0012));
+      speed.x *= .94;
+      speed.y *= .94;
+    }
+    for (const sp of sprites) {
+      sp.getWorldPosition(tmp);
+      const depth = (tmp.z + R) / (2 * R);
+      sp.material.opacity = .25 + depth * .75;
+      const sc = .78 + depth * .34;
+      sp.scale.set(1.5 * sc, .45 * sc, 1);
+    }
+  });
+}
+
+// ---------- Monochrome 3D credential emblem in Certifications ----------
+function certStage() {
+  const certs = one('#certifications');
+  if (!certs) return;
+  const list = one('.cert-list', certs);
+  if (!list) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'cert-stage';
+  wrap.innerHTML = '<canvas aria-hidden="true"></canvas>';
+  list.before(wrap);
+  const canvas = one('canvas', wrap), s = stage(canvas, 32);
+  if (!s) return wrap.remove();
+  s.camera.position.set(0, 0, 6.2);
+
+  const rig = new Group();
+  s.scene.add(rig);
+
+  const wireMat = new LineBasicMaterial({ color: 0xf4f4f0, transparent: true, opacity: .7 });
+  const ringMat = new MeshBasicMaterial({ color: 0xf4f4f0, transparent: true, opacity: .32, wireframe: false });
+  const coreMat = new MeshBasicMaterial({ color: 0x1f1f22, transparent: true, opacity: .9 });
+
+  const core = new Mesh(new OctahedronGeometry(1.05, 0), coreMat);
+  const cage = new LineSegments(new EdgesGeometry(new OctahedronGeometry(1.22, 0)), wireMat);
+  const ringA = new Mesh(new TorusGeometry(1.72, .016, 12, 80), ringMat);
+  const ringB = new Mesh(new TorusGeometry(2.05, .012, 12, 80), ringMat.clone());
+  ringA.rotation.set(Math.PI * .36, .25, 0);
+  ringB.rotation.set(-Math.PI * .28, -.4, .4);
+  rig.add(core, cage, ringA, ringB);
+
+  const paint = () => {
+    const cs = getComputedStyle(document.documentElement);
+    const ink = cs.getPropertyValue('--head').trim() || '#f4f4f0';
+    const cardBg = cs.getPropertyValue('--card').trim() || '#1f1f22';
+    wireMat.color.set(ink);
+    ringA.material.color.set(ink);
+    ringB.material.color.set(ink);
+    coreMat.color.set(cardBg);
+    s.draw();
+  };
+  paint();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint);
+
+  const lean = { x: 0, y: 0 };
+  wrap.addEventListener('pointermove', e => {
+    const r = wrap.getBoundingClientRect();
+    gsap.to(lean, { x: (e.clientX - r.left) / r.width - .5, y: (e.clientY - r.top) / r.height - .5, duration: .6, overwrite: true });
+  }, { passive: true });
+  wrap.addEventListener('pointerleave', () => gsap.to(lean, { x: 0, y: 0, duration: .8, overwrite: true }));
+
+  s.onframe(t => {
+    const sec = calm ? .5 : t * .001;
+    core.rotation.set(sec * .42 + lean.y * .9, sec * .65 + lean.x * 1.1, 0);
+    cage.rotation.set(-sec * .28 + lean.y * .9, sec * .45 + lean.x * 1.1, sec * .12);
+    ringA.rotation.z = sec * .38;
+    ringB.rotation.z = -sec * .26;
+  });
+}
+
 ring();
 cube();
 depth();
 swing();
 plane();
 turns();
+stackSphere();
+certStage();
