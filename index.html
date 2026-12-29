@@ -431,21 +431,51 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
 @media (max-width: 700px) and (max-height: 760px) { .hero { gap: 28px; padding-top: 76px; } }
 
 /* Page loading screen */
-.loader { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: var(--bg); color: var(--head); transition: opacity .45s var(--soft), visibility .45s; }
-.loader.done { opacity: 0; visibility: hidden; pointer-events: none; }
-.loader-box { display: grid; justify-items: center; gap: 14px; }
-.loader-name { font-weight: 700; font-size: clamp(1.25rem, 3vw, 1.6rem); letter-spacing: -.022em; }
-.loader-bar { width: 120px; height: 2px; overflow: hidden; border-radius: 99px; background: var(--line); }
-.loader-bar i { display: block; width: 100%; height: 100%; background: var(--head); transform-origin: left; animation: loadbar .85s var(--soft) infinite; }
-@keyframes loadbar { 0% { transform: translateX(-100%) scaleX(.4); } 50% { transform: translateX(0) scaleX(.7); } 100% { transform: translateX(100%) scaleX(.4); } }
+.loader { position: fixed; inset: 0; z-index: 9999; display: grid; grid-template-rows: auto 1fr auto; padding: clamp(20px, 4vw, 44px) var(--m); background: var(--bg); color: var(--head); overflow: hidden; transition: transform .78s cubic-bezier(.76, 0, .24, 1), opacity .55s .22s ease, visibility .78s; }
+.loader::before { content: ""; position: absolute; inset: -15%; pointer-events: none; background: radial-gradient(52% 46% at 50% 48%, color-mix(in srgb, #3d8f78 var(--light), transparent), color-mix(in srgb, #3d8f78 calc(var(--light) * .32), transparent) 52%, transparent); animation: loaderGlow 3.2s ease-in-out infinite alternate; }
+.loader.done { transform: translateY(-100%); opacity: 0; visibility: hidden; pointer-events: none; }
+.loader-top, .loader-foot { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 16px; color: var(--mute); font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; }
+.loader-pct { color: var(--head); font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.loader-center { position: relative; z-index: 1; display: grid; place-items: center; align-content: center; gap: 28px; }
+.loader-cube-wrap { width: 52px; height: 52px; perspective: 600px; }
+.loader-cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: loaderSpin 4.4s linear infinite; }
+.loader-cube i { position: absolute; inset: 0; border: 1.5px solid color-mix(in srgb, var(--head) 42%, #3d8f78); border-radius: 6px; background: color-mix(in srgb, #3d8f78 10%, transparent); box-shadow: inset 0 0 18px color-mix(in srgb, #3d8f78 14%, transparent); }
+.loader-cube i:nth-child(1) { transform: translateZ(26px); }
+.loader-cube i:nth-child(2) { transform: rotateY(180deg) translateZ(26px); }
+.loader-cube i:nth-child(3) { transform: rotateY(90deg) translateZ(26px); }
+.loader-cube i:nth-child(4) { transform: rotateY(-90deg) translateZ(26px); }
+.loader-cube i:nth-child(5) { transform: rotateX(90deg) translateZ(26px); }
+.loader-cube i:nth-child(6) { transform: rotateX(-90deg) translateZ(26px); }
+.loader-word { display: inline-flex; overflow: hidden; padding-bottom: .08em; font-size: clamp(2.5rem, 8.5vw, 5.4rem); line-height: 1; letter-spacing: -.035em; font-variation-settings: "wght" 800, "wdth" 102; animation: loaderWidth 2s var(--soft) forwards; }
+.loader-word span { display: inline-block; animation: loaderChar .75s calc(var(--i) * 55ms) cubic-bezier(.2, .9, .2, 1) backwards; }
+.loader-word .dash { color: #3d8f78; }
+.loader-track { width: min(320px, 68vw); height: 2px; overflow: hidden; border-radius: 99px; background: var(--line); }
+.loader-fill { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #3d8f78, var(--head)); transform-origin: left; transform: scaleX(0); }
+@keyframes loaderSpin { from { transform: rotateX(-24deg) rotateY(0deg); } to { transform: rotateX(336deg) rotateY(360deg); } }
+@keyframes loaderChar { from { opacity: 0; transform: translateY(105%) rotateX(-40deg); } }
+@keyframes loaderWidth { from { font-variation-settings: "wght" 800, "wdth" 82; } to { font-variation-settings: "wght" 800, "wdth" 110; } }
+@keyframes loaderGlow { from { opacity: .65; transform: scale(.96); } to { opacity: 1; transform: scale(1.06); } }
 </style>
 <noscript><style>.loader { display: none; }</style></noscript>
 </head>
 <body>
-<div class="loader" id="loader" role="status" aria-label="Loading">
-  <div class="loader-box">
-    <span class="loader-name">Ian Sianghio</span>
-    <span class="loader-bar" aria-hidden="true"><i></i></span>
+<div class="loader" id="loader" role="status" aria-label="Loading Ian-nwb">
+  <div class="loader-top" aria-hidden="true">
+    <span>Ian-nwb</span>
+    <span>Backend Systems</span>
+  </div>
+  <div class="loader-center">
+    <div class="loader-cube-wrap" aria-hidden="true">
+      <div class="loader-cube"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="loader-word" aria-hidden="true">
+      <span style="--i:0">I</span><span style="--i:1">a</span><span style="--i:2">n</span><span class="dash" style="--i:3">-</span><span style="--i:4">n</span><span style="--i:5">w</span><span style="--i:6">b</span>
+    </div>
+    <div class="loader-track" aria-hidden="true"><i class="loader-fill" id="loader-fill"></i></div>
+  </div>
+  <div class="loader-foot" aria-hidden="true">
+    <span id="loader-step">Initializing</span>
+    <span class="loader-pct" id="loader-pct">00%</span>
   </div>
 </div>
 <a class="skip" href="#work">Skip to the projects</a>
@@ -1259,28 +1289,57 @@ document.addEventListener('pointerdown', e => {
   dot.addEventListener('animationend', () => dot.remove());
 });
 
-// Page loading screen: clears smoothly once the page and font are ready.
+// Page loading screen: animated progress with deliberate delay before curtain reveal.
 (() => {
   const loader = document.getElementById('loader');
   if (!loader) return;
+  const fill = document.getElementById('loader-fill');
+  const pct = document.getElementById('loader-pct');
+  const step = document.getElementById('loader-step');
+  const DURATION = calm ? 0 : 1850;
+  const HOLD = calm ? 0 : 260;
   const started = performance.now();
-  let closed = false;
-  const close = () => {
-    if (closed) return;
-    closed = true;
-    const delay = calm ? 0 : Math.max(0, 550 - (performance.now() - started));
+  let pageReady = document.readyState === 'complete';
+  let finished = false;
+
+  Promise.all([
+    new Promise(r => pageReady ? r() : addEventListener('load', r, { once: true })),
+    document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve(),
+  ]).then(() => { pageReady = true; });
+  setTimeout(() => { pageReady = true; }, 3200);
+
+  const dismiss = () => {
+    if (finished) return;
+    finished = true;
+    if (fill) fill.style.transform = 'scaleX(1)';
+    if (pct) pct.textContent = '100%';
+    if (step) step.textContent = 'Ready';
     setTimeout(() => {
       loader.classList.add('done');
       loader.addEventListener('transitionend', () => loader.remove(), { once: true });
-      setTimeout(() => loader.remove(), 600);
-    }, delay);
+      setTimeout(() => loader.remove(), 950);
+    }, HOLD);
   };
-  const ready = Promise.all([
-    new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })),
-    document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve(),
-  ]);
-  ready.then(close);
-  setTimeout(close, 2200);
+
+  if (calm) { dismiss(); return; }
+
+  const tick = (now) => {
+    const t = Math.min(1, (now - started) / DURATION);
+    // Smooth ease-out-cubic progress; caps at 96% until page/fonts finish
+    const eased = 1 - Math.pow(1 - t, 3);
+    const val = pageReady ? eased : Math.min(0.96, eased);
+    if (fill) fill.style.transform = `scaleX(${val})`;
+    if (pct) pct.textContent = String(Math.round(val * 100)).padStart(2, '0') + '%';
+    if (step) {
+      if (val < 0.38) step.textContent = 'Initializing';
+      else if (val < 0.78) step.textContent = 'Loading projects';
+      else if (val < 1) step.textContent = 'Preparing scene';
+      else step.textContent = 'Ready';
+    }
+    if (t >= 1 && pageReady) return dismiss();
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 })();
 </script>
 <script src="assets/3d-c273a66b.js" defer></script>
