@@ -1,6 +1,6 @@
 // The 3D layer: a ring of projects, depth behind the top, screenshots that swing in.
 // Everything here is extra. Without it the page reads the same.
-import { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, PlaneGeometry, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, Raycaster, Vector2, DoubleSide, BufferGeometry, Float32BufferAttribute, Color } from 'three';
+import { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, PlaneGeometry, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, Raycaster, Vector2, DoubleSide, BufferGeometry, Float32BufferAttribute, Color, BoxGeometry, Vector3, Quaternion } from 'three';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -208,7 +208,7 @@ function depth() {
       m.material.map = t;
       m.material.needsUpdate = true;
       m.scale.set(ratio > 1 ? 2.6 : 2.6 * ratio, ratio > 1 ? 2.6 / ratio : 2.6, 1);
-      gsap.to(m.material, { opacity: .13, duration: 1.6, delay: i * .12 });
+      gsap.to(m.material, { opacity: innerWidth < 700 ? .08 : .13, duration: 1.6, delay: i * .12 });
     });
     return m;
   });
@@ -316,7 +316,95 @@ function turns() {
   });
 }
 
+// ---------- A cube of the smaller ones ----------
+function cube() {
+  const faces = all('.few article').filter(a => one('.shot img', a)).slice(0, 6)
+    .map(a => ({ id: a.id, name: one('h3', a).textContent, src: one('.shot img', a).getAttribute('src') }));
+  if (faces.length < 6) return;
+  const box = document.createElement('div');
+  box.className = 'cube';
+  box.innerHTML = '<canvas aria-hidden="true"></canvas><p>Turn the cube, tap a side.</p><button type="button" class="btn"></button>';
+  one('.few .rows').before(box);
+  const canvas = one('canvas', box), label = one('button', box), s = stage(canvas, 32);
+  if (!s) return box.remove();
+  s.camera.position.set(0, 0, 7.4);
+  const skins = faces.map(() => new MeshBasicMaterial({ color: 0x222225 }));
+  const die = new Mesh(new BoxGeometry(2, 2, 2), skins);
+  die.rotation.set(.35, -.6, 0);
+  s.scene.add(die);
+  // Each side is a square card with the whole screenshot on it.
+  faces.forEach((f, i) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'), g = c.getContext('2d');
+      c.width = c.height = 768;
+      g.fillStyle = i % 2 ? '#202024' : '#2a2a2f';
+      g.fillRect(0, 0, 768, 768);
+      const k = Math.min(700 / img.naturalWidth, 700 / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+      g.drawImage(img, (768 - w) / 2, (768 - h) / 2, w, h);
+      const t = new CanvasTexture(c);
+      t.colorSpace = SRGBColorSpace;
+      t.anisotropy = 4;
+      skins[i].map = t;
+      skins[i].color.set(0xffffff);
+      skins[i].needsUpdate = true;
+      s.draw();
+    };
+    img.src = f.src;
+  });
+  const up = new Vector3(0, 1, 0), side = new Vector3(1, 0, 0), q = new Quaternion();
+  const roll = (axis, angle) => die.quaternion.premultiply(q.setFromAxisAngle(axis, angle));
+  // Sides come in the order right, left, top, bottom, front, back.
+  const normals = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(v => new Vector3(...v));
+  let held = null, speed = { x: 0, y: 0 }, shown = -1;
+  const facing = () => {
+    let best = 0, z = -2;
+    normals.forEach((n, i) => { const v = n.clone().applyQuaternion(die.quaternion).z; if (v > z) { z = v; best = i; } });
+    return best;
+  };
+  const say = () => { const i = facing(); if (i !== shown) { shown = i; label.textContent = faces[i].name; } };
+  label.addEventListener('click', () => window.peek?.(faces[shown].id));
+  canvas.addEventListener('pointerdown', e => {
+    held = { x: e.clientX, y: e.clientY, from: e.clientX, fromY: e.clientY };
+    speed = { x: 0, y: 0 };
+    canvas.setPointerCapture?.(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!held) return;
+    speed = { x: (e.clientX - held.x) * .011, y: (e.clientY - held.y) * .011 };
+    roll(up, speed.x);
+    roll(side, speed.y);
+    held.x = e.clientX;
+    held.y = e.clientY;
+    s.draw();
+    say();
+  });
+  const let_go = e => {
+    if (!held) return;
+    const tapped = e.type === 'pointerup' && Math.hypot(e.clientX - held.from, e.clientY - held.fromY) < 8;
+    held = null;
+    if (!tapped) return;
+    const r = canvas.getBoundingClientRect(), ray = new Raycaster();
+    ray.setFromCamera(new Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), s.camera);
+    const hit = ray.intersectObject(die)[0];
+    if (hit) window.peek?.(faces[hit.face.materialIndex].id);
+  };
+  canvas.addEventListener('pointerup', let_go);
+  canvas.addEventListener('pointercancel', let_go);
+  s.onframe(() => {
+    if (!held) {
+      roll(up, speed.x + (calm ? 0 : .0045));
+      roll(side, speed.y + (calm ? 0 : .0016));
+      speed.x *= .94;
+      speed.y *= .94;
+    }
+    say();
+  });
+  say();
+}
+
 ring();
+cube();
 depth();
 swing();
 plane();

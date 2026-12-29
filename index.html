@@ -388,6 +388,47 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
 @keyframes face { from { opacity: 0; transform: perspective(900px) translateX(45%) rotateY(58deg) scale(.85); } }
 @keyframes facer { from { opacity: 0; transform: perspective(900px) translateX(40%) rotateY(50deg); } }
 @keyframes facel { from { opacity: 0; transform: perspective(900px) translateX(-40%) rotateY(-50deg); } }
+/* The cube of smaller projects. */
+.cube { display: grid; justify-items: center; gap: 8px; margin-top: 28px; }
+.cube canvas { width: min(420px, 100%); aspect-ratio: 1; touch-action: pan-y; cursor: grab; }
+.cube p { color: var(--mute); font-size: .9375rem; }
+.cube button { border: 0; font: inherit; font-weight: 650; cursor: pointer; }
+/* Headings turn up out of the page. */
+.anim .split.in .ch { animation-name: flipup; transform-origin: 50% 100%; }
+@keyframes flipup { from { opacity: 0; transform: perspective(500px) rotateX(-95deg) translateY(.2em); } }
+
+/* Phones: fewer things on a screen, and more air between them. */
+@media (max-width: 700px) {
+  .pitch .playall { display: none; }
+  .cap span { display: none; }
+  .hero { gap: 30px; padding-top: 92px; padding-bottom: 44px; }
+  .pitch { gap: 22px; }
+  .pitch h1 { line-height: 1.26; }
+  .ring { padding-top: 96px; }
+  .ring .front { margin-bottom: 20px; gap: 14px; }
+  .work, .few, .about { padding-top: 104px; padding-bottom: 104px; }
+  .work h2 + p { margin-top: 14px; }
+  .chips { gap: 10px; margin-top: 28px; }
+  .all { margin: 30px 0 30px; }
+  .job { padding: 72px 0; }
+  .say { gap: 18px; padding-top: 28px; }
+  .say p { line-height: 1.65; }
+  .rows { gap: 64px; margin-top: 44px; }
+  .rows article { display: block; }
+  .rows h3 { margin-top: 16px; font-size: 1.3rem; }
+  .rows p { font-size: 1rem; line-height: 1.55; }
+  .rows h3 + p { margin-top: 8px; }
+  .few .links { margin-top: 8px; column-gap: 24px; }
+  .alerts { font-size: .875rem; padding: 8px 16px; }
+  .about .bio { margin-top: 22px; line-height: 1.7; }
+  .about h3 { margin-top: 56px; }
+  .when { margin-top: 24px; }
+  .when li { padding-bottom: 38px; }
+  .lines { gap: 48px; margin-top: 56px; }
+  .lines span { margin-top: 12px; line-height: 1.65; }
+  .close { gap: 40px; padding-top: 96px; }
+}
+@media (max-width: 700px) and (max-height: 760px) { .hero { gap: 28px; padding-top: 76px; } }
 </style>
 </head>
 <body>
@@ -1201,6 +1242,6 @@ document.addEventListener('pointerdown', e => {
   dot.addEventListener('animationend', () => dot.remove());
 });
 </script>
-<script src="assets/3d-58d8e0d1.js" defer></script>
+<script src="assets/3d-c273a66b.js" defer></script>
 </body>
 </html>
