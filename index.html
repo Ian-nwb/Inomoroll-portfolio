@@ -429,9 +429,25 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
   .close { gap: 40px; padding-top: 96px; }
 }
 @media (max-width: 700px) and (max-height: 760px) { .hero { gap: 28px; padding-top: 76px; } }
+
+/* Page loading screen */
+.loader { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: var(--bg); color: var(--head); transition: opacity .45s var(--soft), visibility .45s; }
+.loader.done { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader-box { display: grid; justify-items: center; gap: 14px; }
+.loader-name { font-weight: 700; font-size: clamp(1.25rem, 3vw, 1.6rem); letter-spacing: -.022em; }
+.loader-bar { width: 120px; height: 2px; overflow: hidden; border-radius: 99px; background: var(--line); }
+.loader-bar i { display: block; width: 100%; height: 100%; background: var(--head); transform-origin: left; animation: loadbar .85s var(--soft) infinite; }
+@keyframes loadbar { 0% { transform: translateX(-100%) scaleX(.4); } 50% { transform: translateX(0) scaleX(.7); } 100% { transform: translateX(100%) scaleX(.4); } }
 </style>
+<noscript><style>.loader { display: none; }</style></noscript>
 </head>
 <body>
+<div class="loader" id="loader" role="status" aria-label="Loading">
+  <div class="loader-box">
+    <span class="loader-name">Ian Sianghio</span>
+    <span class="loader-bar" aria-hidden="true"><i></i></span>
+  </div>
+</div>
 <a class="skip" href="#work">Skip to the projects</a>
 
 <header class="head">
@@ -456,6 +472,7 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
     <p class="acts">
       <a class="btn go" href="mailto:ik.sianghio@gmail.com">Email me <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
       <a class="btn" href="Ian_Sianghio_Resume.pdf" download>Résumé (PDF)</a>
+      <a class="btn" href="https://www.linkedin.com/in/ian-kenneth-sianghio-601909325?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android" target="_blank" rel="noopener noreferrer">LinkedIn</a>
     </p>
   </div>
 </section>
@@ -755,7 +772,7 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
   <p class="acts">
     <a class="btn go send" href="mailto:ik.sianghio@gmail.com">Send it to Ian <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
     <a class="btn" href="Ian_Sianghio_Resume.pdf" download>Résumé</a>
-    <a class="btn" href="https://www.linkedin.com/in/ian-kenneth-sianghio-601909325/">LinkedIn</a>
+    <a class="btn" href="https://www.linkedin.com/in/ian-kenneth-sianghio-601909325?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android" target="_blank" rel="noopener noreferrer">LinkedIn</a>
     <a class="btn" href="https://github.com/Ian-nwb">GitHub</a>
   </p>
 </section>
@@ -1241,6 +1258,30 @@ document.addEventListener('pointerdown', e => {
   dot.style.top = e.clientY - r.top + 'px';
   dot.addEventListener('animationend', () => dot.remove());
 });
+
+// Page loading screen: clears smoothly once the page and font are ready.
+(() => {
+  const loader = document.getElementById('loader');
+  if (!loader) return;
+  const started = performance.now();
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    const delay = calm ? 0 : Math.max(0, 550 - (performance.now() - started));
+    setTimeout(() => {
+      loader.classList.add('done');
+      loader.addEventListener('transitionend', () => loader.remove(), { once: true });
+      setTimeout(() => loader.remove(), 600);
+    }, delay);
+  };
+  const ready = Promise.all([
+    new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })),
+    document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve(),
+  ]);
+  ready.then(close);
+  setTimeout(close, 2200);
+})();
 </script>
 <script src="assets/3d-c273a66b.js" defer></script>
 </body>
