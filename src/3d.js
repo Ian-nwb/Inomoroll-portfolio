@@ -1,6 +1,6 @@
 // The 3D layer: a ring of projects, depth behind the top, screenshots that swing in.
 // Everything here is extra. Without it the page reads the same.
-import { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, PlaneGeometry, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, Raycaster, Vector2, DoubleSide } from 'three';
+import { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, PlaneGeometry, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, Raycaster, Vector2, DoubleSide, BufferGeometry, Float32BufferAttribute, Color } from 'three';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -73,11 +73,19 @@ function ring() {
     holder.rotation.y = i * step;
     mesh.position.z = R;
     mesh.userData = { i, ratio: 1 };
-    holder.add(mesh);
+    const echo = card(1, 1);
+    echo.position.z = R;
+    holder.add(mesh, echo);
     wheel.add(holder);
+    mesh.userData.echo = echo;
     return mesh;
   });
-  const fit = m => { const r = m.userData.ratio, w = Math.min(2.7, 2.5 * r); m.scale.set(w, w / r, 1); };
+  const fit = m => {
+    const r = m.userData.ratio, w = Math.min(2.7, 2.5 * r), e = m.userData.echo;
+    m.scale.set(w, w / r, 1);
+    e.scale.set(w, -w / r, 1);
+    e.position.y = -w / r - .09;
+  };
   let loaded = false;
   new IntersectionObserver(([e], o) => {
     if (!e.isIntersecting || loaded) return;
@@ -87,6 +95,8 @@ function ring() {
       const m = cards[i];
       m.material.map = t;
       m.material.needsUpdate = true;
+      m.userData.echo.material.map = t;
+      m.userData.echo.material.needsUpdate = true;
       m.userData.ratio = ratio;
       fit(m);
       gsap.to(m.material, { opacity: 1, duration: .7 });
@@ -96,8 +106,8 @@ function ring() {
   // Far enough back that the front card fits a narrow phone.
   s.resized = () => {
     const a = s.camera.aspect, t = Math.tan(17 * Math.PI / 180);
-    s.camera.position.set(0, .9, R + Math.max(1.75 / (t * a), 1.62 / t));
-    s.camera.lookAt(0, 0, R - 1.5);
+    s.camera.position.set(0, .5, R + Math.max(1.75 / (t * a), 1.62 / t));
+    s.camera.lookAt(0, -.4, R - 1.5);
   };
 
   let turn = 0, goal = 0, held = null, shown = -1, idle = performance.now();
@@ -158,12 +168,17 @@ function ring() {
     if (!calm && !held && t > idle && t > next && !document.querySelector('dialog[open]')) { snap(); goal -= step; next = t + 2800; }
     turn += (goal - turn) * (calm ? 1 : .11);
     wheel.rotation.y = turn;
+    wheel.rotation.z = calm ? 0 : Math.max(-.07, Math.min(.07, (goal - turn) * .12));
     say(front());
     for (const m of cards) {
       const a = Math.atan2(Math.sin(turn + m.userData.i * step), Math.cos(turn + m.userData.i * step));
       const near = Math.max(0, 1 - Math.abs(a) / step);
       m.position.z = R + near * .7;
       m.material.color.setScalar(.35 + .65 * Math.max(near, 1 - Math.abs(a) / 1.6));
+      const e = m.userData.echo;
+      e.position.z = m.position.z;
+      e.material.color.copy(m.material.color);
+      e.material.opacity = m.material.opacity * .16;
     }
   });
   say(0);
@@ -201,6 +216,11 @@ function depth() {
   const follow = e => gsap.to(lean, { x: e.clientX / innerWidth - .5, y: e.clientY / innerHeight - .5, duration: .9, overwrite: true });
   addEventListener('pointermove', follow, { passive: true });
   addEventListener('pointerdown', follow, { passive: true });
+  addEventListener('deviceorientation', e => {
+    if (e.gamma == null) return;
+    const clamp = v => Math.max(-.5, Math.min(.5, v));
+    gsap.to(lean, { x: clamp(e.gamma / 45), y: clamp((e.beta - 45) / 60), duration: .5, overwrite: true });
+  });
   s.onframe(t => {
     const fall = Math.min(1.5, scrollY / innerHeight);
     s.camera.position.x = lean.x * 2.2;
@@ -235,6 +255,69 @@ function swing() {
   new ResizeObserver(() => { clearTimeout(again); again = setTimeout(() => ScrollTrigger.refresh(true), 200); }).observe(document.body);
 }
 
+// ---------- A paper plane by the message ----------
+function plane() {
+  const close = one('.close'), send = one('.send');
+  const canvas = document.createElement('canvas');
+  canvas.className = 'flight';
+  canvas.setAttribute('aria-hidden', 'true');
+  close.prepend(canvas);
+  const s = stage(canvas, 30);
+  if (!s) return canvas.remove();
+  s.camera.position.set(0, 1.2, 9);
+  s.camera.lookAt(0, 0, 0);
+  // Nose, tips and keel of a folded sheet. Each face gets its own shade of the text colour.
+  const N = [1.6, 0, 0], L = [-1, .15, -1.1], R = [-1, .15, 1.1], C = [-1, .1, 0], K = [-.9, -.55, 0];
+  const faces = [[N, L, C, 1], [N, C, R, .78], [N, C, K, .5], [N, K, C, .62]];
+  const geo = new BufferGeometry(), shades = [];
+  geo.setAttribute('position', new Float32BufferAttribute(faces.flatMap(f => f.slice(0, 3).flat()), 3));
+  const paint = () => {
+    const ink = new Color(getComputedStyle(document.documentElement).getPropertyValue('--head').trim() || '#f4f4f0');
+    const paper = new Color(getComputedStyle(document.body).backgroundColor);
+    shades.length = 0;
+    for (const f of faces) { const c = paper.clone().lerp(ink, f[3]); for (let i = 0; i < 3; i++) shades.push(c.r, c.g, c.b); }
+    geo.setAttribute('color', new Float32BufferAttribute(shades, 3));
+    s.draw();
+  };
+  const body = new Mesh(geo, new MeshBasicMaterial({ vertexColors: true, side: DoubleSide }));
+  s.scene.add(body);
+  paint();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint);
+  const off = { x: 0, y: 0 };
+  const fly = t => {
+    const a = calm ? .6 : t / 1700, wide = Math.min(3.4, 2.1 * s.camera.aspect);
+    body.position.set(Math.sin(a) * wide + off.x, Math.sin(a * 2) * .35 + off.y, Math.cos(a) * .9);
+    body.rotation.set(Math.cos(a) * .55, Math.atan2(Math.sin(a) * .9, Math.cos(a) * wide), Math.cos(a * 2) * .18);
+    body.scale.setScalar(.75);
+  };
+  s.onframe(fly);
+  fly(0);
+  const launch = () => {
+    if (calm || gsap.isTweening(off)) return;
+    gsap.timeline()
+      .to(off, { x: 14, y: 3, duration: .8, ease: 'power2.in' })
+      .set(off, { x: -14, y: -1 })
+      .to(off, { x: 0, y: 0, duration: 1.4, ease: 'power3.out' });
+  };
+  send.addEventListener('click', launch);
+  canvas.addEventListener('pointerdown', launch);
+}
+
+// ---------- A few more turns ----------
+function turns() {
+  if (calm) return;
+  for (const li of all('.when li, .lines li')) gsap.fromTo(li, { transformPerspective: 800, rotationY: -38, transformOrigin: '0 50%' },
+    { rotationY: 0, ease: 'none', scrollTrigger: { trigger: li, start: 'top 100%', end: 'top 68%', scrub: .4 } });
+  // Tap the letters after the window and they spin.
+  const an = one('.an');
+  an.addEventListener('click', () => {
+    const letters = all('b', an);
+    if (!gsap.isTweening(letters)) gsap.fromTo(letters, { rotationY: 0, transformPerspective: 600 }, { rotationY: 360, duration: .9, stagger: .12, ease: 'back.out(1.2)' });
+  });
+}
+
 ring();
 depth();
 swing();
+plane();
+turns();

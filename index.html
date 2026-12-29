@@ -369,7 +369,7 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
 /* The 3D ring and the depth behind the top. */
 .ring { padding: 64px var(--m) 8px; text-align: center; }
 .ring h2 { color: var(--head); font-size: clamp(2rem, 7vw, 3.5rem); line-height: 1.05; }
-.ring canvas { display: block; width: calc(100% + 2 * var(--m)); margin: 8px calc(-1 * var(--m)); height: clamp(280px, 48svh, 520px); touch-action: pan-y; cursor: grab; }
+.ring canvas { display: block; width: calc(100% + 2 * var(--m)); margin: 8px calc(-1 * var(--m)); height: clamp(300px, 52svh, 540px); touch-action: pan-y; cursor: grab; }
 .ring canvas:active { cursor: grabbing; }
 .ring .front { display: flex; align-items: center; gap: 10px; max-width: 520px; margin: 0 auto 12px; }
 .ring .front > div { flex: 1; min-width: 0; min-height: 4.4em; line-height: 1.35; }
@@ -379,6 +379,15 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
 .ring .front button { flex: none; width: 44px; height: 44px; padding: 0; justify-content: center; font-size: 1.6rem; }
 .depth { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 .strip, .few article > :first-child { will-change: transform; }
+.flight { display: block; width: 100%; height: 170px; margin-bottom: -10px; touch-action: pan-y; cursor: pointer; }
+.an b { display: inline-block; }
+/* The tour and the quick look turn like the faces of a box. */
+.anim .scene.enter img { animation: face .7s var(--soft) backwards; }
+.anim .sheet .card.from-right { animation: facer .45s var(--soft); }
+.anim .sheet .card.from-left { animation: facel .45s var(--soft); }
+@keyframes face { from { opacity: 0; transform: perspective(900px) translateX(45%) rotateY(58deg) scale(.85); } }
+@keyframes facer { from { opacity: 0; transform: perspective(900px) translateX(40%) rotateY(50deg); } }
+@keyframes facel { from { opacity: 0; transform: perspective(900px) translateX(-40%) rotateY(-50deg); } }
 </style>
 </head>
 <body>
@@ -769,7 +778,7 @@ async function show(i) {
   if (me === job) mark.classList.add('open');
 }
 let beat = 0;
-const tick = () => { clearTimeout(beat); if (running) beat = setTimeout(() => { if (seen && !document.hidden) show(turn + 1); tick(); }, 5600); };
+const tick = () => { clearTimeout(beat); if (running) beat = setTimeout(() => { if (seen && !document.hidden) show(turn + 1); tick(); }, 3000); };
 const setRun = on => { running = on; pause.textContent = on ? 'Pause' : 'Play'; tick(); };
 pause.addEventListener('click', () => setRun(!running));
 new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: .4 }).observe(mark);
@@ -1192,6 +1201,6 @@ document.addEventListener('pointerdown', e => {
   dot.addEventListener('animationend', () => dot.remove());
 });
 </script>
-<script src="assets/3d-d8a680dd.js" defer></script>
+<script src="assets/3d-58d8e0d1.js" defer></script>
 </body>
 </html>
