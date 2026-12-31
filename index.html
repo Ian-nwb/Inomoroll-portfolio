@@ -397,6 +397,9 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
 .anim .split.in .ch { animation-name: flipup; transform-origin: 50% 100%; }
 @keyframes flipup { from { opacity: 0; transform: perspective(500px) rotateX(-95deg) translateY(.2em); } }
 
+/* LazyStack leads: one large picture, the rest under it. */
+@media (min-width: 1001px) { .strip.lead { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } .strip.lead .shot:first-child { grid-column: 1 / -1; } }
+
 /* Phones: fewer things on a screen, and more air between them. */
 @media (max-width: 700px) {
   .pitch .playall { display: none; }
@@ -521,10 +524,10 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
 <main>
 <section class="hero" id="top">
   <div class="mark">
-    <a class="eye" href="#quix" aria-label="Quix" data-reel='[{"id":"quix","file":"quix-1","at":50,"lit":0,"glow":"#3d8f78","name":"Quix","tag":"Learn backend work, and end the outage."},{"id":"sis","file":"sis-front","at":78,"lit":0,"glow":"#2a8a5e","name":"Student Information System","tag":"Runs a private school, Nursery to Grade 12."},{"id":"nekonalysis","file":"neko-1","at":50,"lit":0,"glow":"#6a55cf","name":"Nekonalysis","tag":"Learn data analysis from a cat."},{"id":"pos","file":"pos-dashboard","at":52,"lit":1,"glow":"#3b7fc0","name":"Retail POS","tag":"A store counter that keeps selling offline."},{"id":"inu","file":"inu-2","at":50,"lit":1,"glow":"#c79a45","name":"I-NU","tag":"A parody university with real lessons."},{"id":"centaim","file":"centaim","at":70,"lit":0,"glow":"#1591a3","name":"centaim.com","tag":"A company site you fly through."},{"id":"jptl","file":"jptl-market","at":36,"lit":1,"glow":"#1f9a78","name":"Just Pay The Lease","tag":"Rentals, for landlords and their tenants."},{"id":"offon","file":"offon-4","at":50,"lit":1,"glow":"#4468e0","name":"Off & On Again","tag":"Twelve Philippine careers to play through."},{"id":"connect","file":"connect-timeline","at":60,"lit":1,"glow":"#30adc0","name":"Centaim Connect","tag":"Project management for a whole company."},{"id":"lazystack","file":"lazystack-apps","at":40,"lit":0,"glow":"#8a8a93","name":"LazyStack","tag":"Pick a stack, get the whole project."}]'><img class="now" src="assets/work/quix-1.webp" alt="" style="--at: 50"></a>
+    <a class="eye" href="#lazystack" aria-label="LazyStack" data-reel='[{"id":"lazystack","file":"lazystack-5-picker","at":34,"lit":0,"glow":"#8a8a93","name":"LazyStack","tag":"Pick a stack, get the whole project."},{"id":"quix","file":"quix-1","at":50,"lit":0,"glow":"#3d8f78","name":"Quix","tag":"Learn backend work, and end the outage."},{"id":"sis","file":"sis-front","at":78,"lit":0,"glow":"#2a8a5e","name":"Student Information System","tag":"Runs a private school, Nursery to Grade 12."},{"id":"nekonalysis","file":"neko-1","at":50,"lit":0,"glow":"#6a55cf","name":"Nekonalysis","tag":"Learn data analysis from a cat."},{"id":"pos","file":"pos-dashboard","at":52,"lit":1,"glow":"#3b7fc0","name":"Retail POS","tag":"A store counter that keeps selling offline."},{"id":"inu","file":"inu-2","at":50,"lit":1,"glow":"#c79a45","name":"I-NU","tag":"A parody university with real lessons."},{"id":"centaim","file":"centaim","at":70,"lit":0,"glow":"#1591a3","name":"centaim.com","tag":"A company site you fly through."},{"id":"jptl","file":"jptl-market","at":36,"lit":1,"glow":"#1f9a78","name":"Just Pay The Lease","tag":"Rentals, for landlords and their tenants."},{"id":"offon","file":"offon-4","at":50,"lit":1,"glow":"#4468e0","name":"Off & On Again","tag":"Twelve Philippine careers to play through."},{"id":"connect","file":"connect-timeline","at":60,"lit":1,"glow":"#30adc0","name":"Centaim Connect","tag":"Project management for a whole company."}]'><img class="now" src="assets/work/lazystack-5-picker.webp" alt="" style="--at: 34"></a>
     <span class="an" aria-hidden="true"><i><b>a</b><b>n</b></i></span>
   </div>
-  <div class="cap"><div><b>Quix</b> <span>Learn backend work, and end the outage.</span></div> <button type="button">Pause</button></div>
+  <div class="cap"><div><b>LazyStack</b> <span>Pick a stack, get the whole project.</span></div> <button type="button">Pause</button></div>
   <div class="pitch">
     <h1><span class="sr">Ian Sianghio.</span> <span class="w" style="--i: 0">Backend</span> <span class="w" style="--i: 1">developer.</span> <span class="w" style="--i: 2">I</span> <span class="w" style="--i: 3">build</span> <span class="w" style="--i: 4">systems</span> <span class="w" style="--i: 5">for</span> <span class="w" style="--i: 6"><a href="#pos">stores</a>,</span> <span class="w" style="--i: 7"><a href="#sis">schools</a></span> <span class="w" style="--i: 8">and</span> <span class="w" style="--i: 9"><a href="#jptl">landlords</a>.</span></h1>
     <p class="meta">Third-year IT student at National University, Philippines. Open to developer roles and freelance projects.</p>
@@ -537,25 +540,26 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
 </section>
 
 <section class="work" id="work">
-  <h2>Twenty-one projects</h2>
+  <h2>Twenty-two projects</h2>
   <p>Slide across to look through them, then tap one for a closer look.</p>
   <div class="chips" role="group" aria-label="Show which projects">
-    <button type="button" data-kind="" aria-pressed="true">All 21</button>
+    <button type="button" data-kind="" aria-pressed="true">All 22</button>
     <button type="button" data-kind="work" aria-pressed="false">Business 7</button>
     <button type="button" data-kind="learn" aria-pressed="false">Learning 6</button>
-    <button type="button" data-kind="tools" aria-pressed="false">Tools 5</button>
+    <button type="button" data-kind="tools" aria-pressed="false">Tools 6</button>
     <button type="button" data-kind="sites" aria-pressed="false">Design 3</button>
   </div>
   <ol class="all">
+    <li class="on" style="--ar: 1.6" data-id="lazystack" data-kind="tools" data-name="LazyStack" data-tag="Pick a stack, get the whole project."><a href="#lazystack"><img src="assets/work/lazystack-5-apps-800.webp" width="1600" height="1000" alt="" loading="lazy" style="--at: 30"><span class="sr">LazyStack</span></a></li>
     <li style="--ar: 1.6" data-id="jptl" data-kind="work" data-name="Just Pay The Lease" data-tag="Rentals, for landlords and their tenants."><a href="#jptl"><img class="lit" src="assets/work/jptl-dashboard-800.webp" width="1600" height="1000" alt="" loading="lazy" style="--at: 45"><span class="sr">Just Pay The Lease</span></a></li>
     <li style="--ar: 1.6" data-id="pos" data-kind="work" data-name="Retail POS" data-tag="A store counter that keeps selling offline."><a href="#pos"><img class="lit" src="assets/work/pos-counter-800.webp" width="1600" height="1000" alt="" loading="lazy" style="--at: 80"><span class="sr">Retail POS</span></a></li>
     <li style="--ar: 1.6" data-id="sis" data-kind="work" data-name="Student Information System" data-tag="Runs a private school, Nursery to Grade 12."><a href="#sis"><img src="assets/work/sis-front-800.webp" width="1600" height="1000" alt="" loading="lazy" style="--at: 72"><span class="sr">Student Information System</span></a></li>
     <li style="--ar: 1.6" data-id="connect" data-kind="work" data-name="Centaim Connect" data-tag="Project management for a whole company."><a href="#connect"><img class="lit" src="assets/work/connect-timeline-800.webp" width="1600" height="1000" alt="" loading="lazy" style="--at: 58"><span class="sr">Centaim Connect</span></a></li>
-    <li style="--ar: 1.6" data-id="lazystack" data-kind="tools" data-name="LazyStack" data-tag="Pick a stack, get the whole project."><a href="#lazystack"><img src="assets/work/lazystack-apps-800.webp" width="1600" height="1000" alt="" loading="lazy" style="--at: 30"><span class="sr">LazyStack</span></a></li>
     <li style="--ar: 0.5627" data-id="nekonalysis" data-kind="learn" data-name="Nekonalysis" data-tag="Learn data analysis from a cat."><a href="#nekonalysis"><img src="assets/work/neko-1.webp" width="480" height="853" alt="" loading="lazy" style="--at: 50"><span class="sr">Nekonalysis</span></a></li>
-    <li class="on" style="--ar: 0.5627" data-id="quix" data-kind="learn" data-name="Quix" data-tag="Learn backend work, and end the outage."><a href="#quix"><img src="assets/work/quix-1.webp" width="480" height="853" alt="" loading="lazy" style="--at: 60"><span class="sr">Quix</span></a></li>
+    <li style="--ar: 0.5627" data-id="quix" data-kind="learn" data-name="Quix" data-tag="Learn backend work, and end the outage."><a href="#quix"><img src="assets/work/quix-1.webp" width="480" height="853" alt="" loading="lazy" style="--at: 60"><span class="sr">Quix</span></a></li>
     <li style="--ar: 0.5621" data-id="offon" data-kind="learn" data-name="Off &amp; On Again" data-tag="Twelve Philippine careers to play through."><a href="#offon"><img src="assets/work/offon-1.webp" width="480" height="854" alt="" loading="lazy" style="--at: 35"><span class="sr">Off &amp; On Again</span></a></li>
     <li style="--ar: 0.5622" data-id="inu" data-kind="learn" data-name="I-NU" data-tag="A parody university with real lessons."><a href="#inu"><img src="assets/work/inu-1.webp" width="384" height="683" alt="" loading="lazy" style="--at: 50"><span class="sr">I-NU</span></a></li>
+    <li style="--ar: 0.6" data-id="ytfreemium" data-kind="tools" data-name="YT Freemium" data-tag="My own Android app for watching YouTube."><a href="#ytfreemium"><span class="blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></span><span class="sr">YT Freemium</span></a></li>
     <li style="--ar: 1.6" data-id="ems" data-kind="work" data-name="EMS" data-tag="Employee records with security as the point."><a href="#ems"><img src="assets/work/ems-employees.webp" width="960" height="600" alt="" loading="lazy" style="--at: 30"><span class="sr">EMS</span></a></li>
     <li style="--ar: 1.6" data-id="concorde" data-kind="work" data-name="Concorde Maritime" data-tag="Crew booking for a maritime company."><a href="#concorde"><img class="lit" src="assets/work/concorde-crew.webp" width="960" height="600" alt="" loading="lazy" style="--at: 66"><span class="sr">Concorde Maritime</span></a></li>
     <li style="--ar: 1.6" data-id="dieta" data-kind="work" data-name="DIETA Matahari" data-tag="Voter turnout monitoring for Calaca, Batangas."><a href="#dieta"><img class="lit" src="assets/work/dieta-front.webp" width="960" height="600" alt="" loading="lazy" style="--at: 32"><span class="sr">DIETA Matahari</span></a></li>
@@ -569,10 +573,10 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
     <li style="--ar: 0.6" data-id="redcross" data-kind="sites" data-name="Red Cross Blood Locator" data-tag="A concept for finding where blood is available."><a href="#redcross"><span class="blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.7 6 11a6 6 0 0 1-12 0c0-4.3 6-11 6-11z"/></svg></span><span class="sr">Red Cross Blood Locator</span></a></li>
     <li style="--ar: 0.6" data-id="mmda" data-kind="tools" data-name="MMDA Tracker" data-tag="Manila traffic alerts in one list."><a href="#mmda"><span class="sr">MMDA Tracker</span></a></li>
   </ol>
-  <div class="tell" data-id="quix">
-    <h3>Quix</h3>
-    <p>Learn backend work, and end the outage.</p>
-    <a href="#quix">See it</a>
+  <div class="tell" data-id="lazystack">
+    <h3>LazyStack</h3>
+    <p>Pick a stack, get the whole project.</p>
+    <a href="#lazystack">See it</a>
   </div>
   <button type="button" class="btn lucky">Pick one for me</button>
 </section>
@@ -580,6 +584,23 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
 <!-- To add a project: copy one <article>, then add a line for it to the list at the top above.
      --glow is the light behind it. class="lit" softens a bright screenshot in dark mode.
      Give a changed picture a new file name, browsers keep the old one for a year. -->
+
+<article class="job" id="lazystack" style="--glow: #8a8a93">
+  <div class="strip lead">
+    <a class="shot" href="assets/work/lazystack-5-apps.webp"><img src="assets/work/lazystack-5-apps.webp" srcset="assets/work/lazystack-5-apps-800.webp 800w, assets/work/lazystack-5-apps.webp 1600w" sizes="(min-width: 1001px) 60vw, 88vw" width="1600" height="1000" alt="A React client and a FastAPI service, ready to generate." loading="lazy"></a>
+    <a class="shot" href="assets/work/lazystack-5-picker.webp"><img src="assets/work/lazystack-5-picker.webp" srcset="assets/work/lazystack-5-picker-800.webp 800w, assets/work/lazystack-5-picker.webp 1600w" sizes="(min-width: 1001px) 60vw, 88vw" width="1600" height="1000" alt="Choosing from the list of frameworks." loading="lazy"></a>
+    <a class="shot" href="assets/work/lazystack-5-files.webp"><img src="assets/work/lazystack-5-files.webp" srcset="assets/work/lazystack-5-files-800.webp 800w, assets/work/lazystack-5-files.webp 1600w" sizes="(min-width: 1001px) 60vw, 88vw" width="1600" height="1000" alt="Every file it will write, before it writes them." loading="lazy"></a>
+    <a class="shot" href="assets/work/lazystack-5-diagram.webp"><img src="assets/work/lazystack-5-diagram.webp" srcset="assets/work/lazystack-5-diagram-800.webp 800w, assets/work/lazystack-5-diagram.webp 1600w" sizes="(min-width: 1001px) 60vw, 88vw" width="1600" height="1000" alt="The service diagram it draws for the project." loading="lazy"></a>
+  </div>
+  <div class="say">
+    <h3>LazyStack</h3>
+    <p>Pick your frameworks and databases, and LazyStack writes the project: every app in its own folder, Docker Compose, a reverse proxy and one command that runs it all. It knows 208 frameworks in 43 languages, and 47 databases and services.</p>
+    <p class="acts">
+      <a class="btn go" href="https://lazystack-showcase.vercel.app">Open the site <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+      <a class="btn" href="https://github.com/Ian-nwb/LazyStack">Source<span class="sr"> of LazyStack</span></a>
+    </p>
+  </div>
+</article>
 
 <article class="job" id="jptl" style="--glow: #1f9a78">
   <div class="strip">
@@ -637,21 +658,6 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
     <p class="meta">Private source. You need an account to see inside.</p>
     <p class="acts">
       <a class="btn go" href="https://centaim-connect.onrender.com/">Open the app <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-    </p>
-  </div>
-</article>
-
-<article class="job" id="lazystack" style="--glow: #8a8a93">
-  <div class="strip">
-    <a class="shot" href="assets/work/lazystack-apps.webp"><img src="assets/work/lazystack-apps.webp" srcset="assets/work/lazystack-apps-800.webp 800w, assets/work/lazystack-apps.webp 1600w" sizes="(min-width: 1001px) 60vw, 88vw" width="1600" height="1000" alt="A React client and a FastAPI service, ready to generate." loading="lazy"></a>
-    <a class="shot" href="assets/work/lazystack-diagram.webp"><img src="assets/work/lazystack-diagram.webp" srcset="assets/work/lazystack-diagram-800.webp 800w, assets/work/lazystack-diagram.webp 1600w" sizes="(min-width: 1001px) 60vw, 88vw" width="1600" height="1000" alt="The service diagram it draws for the project." loading="lazy"></a>
-  </div>
-  <div class="say">
-    <h3>LazyStack</h3>
-    <p>Pick your frameworks and databases, and LazyStack writes the project: every app in its own folder, Docker Compose, a reverse proxy and one command that runs it all. It knows 206 frameworks in 43 languages.</p>
-    <p class="acts">
-      <a class="btn go" href="https://lazystack-showcase.vercel.app">Open the site <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-      <a class="btn" href="https://github.com/Ian-nwb/LazyStack">Source<span class="sr"> of LazyStack</span></a>
     </p>
   </div>
 </article>
@@ -725,8 +731,14 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
 </article>
 
 <section class="few">
-  <h2>Twelve smaller ones</h2>
+  <h2>Thirteen smaller ones</h2>
   <div class="rows">
+    <article id="ytfreemium" data-more="An Android app for watching YouTube, with a mini player, playback while the screen is off, a queue, a daily limit on Shorts, and downloads saved on the phone.">
+      <div class="blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></div>
+      <h3>YT Freemium</h3>
+      <p>My own Android app for watching YouTube. <span class="meta">Unofficial, not made by YouTube or Google.</span></p>
+      <p class="links"><a href="https://github.com/Ian-nwb/freetube">Source<span class="sr"> of YT Freemium</span></a></p>
+    </article>
     <article id="ems" data-more="Employee records with security as the point: government IDs are encrypted, accounts lock after five wrong passwords, and sensitive views are logged.">
       <a class="shot" href="assets/work/ems-employees.webp"><img src="assets/work/ems-employees.webp" width="960" height="600" alt="The employee directory, with government IDs masked." loading="lazy"></a>
       <h3>EMS</h3>
